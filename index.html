@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="训练">
+<meta name="apple-mobile-web-app-title" content="大 J 健身">
 <meta name="theme-color" content="#141417">
-<title>训练</title>
+<title>大 J 健身</title>
 <style>
 :root{--green:#20c47f;--green2:#14a86a;--dark:#25212b;--dark2:#3a3541;--text:#1d1d1f;--sub:#8a8a8e;--bg:#f4f4f6;--line:#ececf0;
   --page:#e9e9ee;--surface:#fff;--chip:#fff;--seg-on:#fff;--stage:#f3f3f5;--stage-rest:#e9f8f1;--soft-green:#eafaf2;--warn:#fff7e6;--opt:#f0f0f3;
@@ -49,6 +49,9 @@ a{color:inherit}
 .detail{padding:14px 20px}
 .series{font-size:13px;color:var(--sub);display:flex;gap:6px;align-items:center}
 .series .chip{color:var(--accent);font-weight:600}
+.brand{margin:0;font-size:30px;font-weight:900;letter-spacing:.04em;line-height:1.15;
+  background:linear-gradient(100deg,var(--accent) 0%,#7d9bff 45%,var(--green) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .bj{margin:0 .1em 0 .06em;font-family:"Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif;font-style:italic;font-weight:900}
 .detail h1{font-size:24px;margin:10px 0 14px;line-height:1.35}
 .rpetag{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.5;background:rgba(255,255,255,.22);color:inherit}
 .detail h1 .rpetag{background:var(--soft-green);color:var(--green2)}
@@ -163,6 +166,8 @@ a{color:inherit}
 .lst .it{display:flex;justify-content:space-between;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px;gap:8px}
 .lst .it.cur{color:var(--green2);font-weight:700}
 .lst .it.past{color:var(--sub)}
+.sheet h3.lh{display:flex;align-items:center;justify-content:space-between}
+.copybtn{background:none;border:1px solid var(--line);border-radius:10px;padding:6px 8px;color:inherit;cursor:pointer;display:flex}
 .lst .gh{font-weight:700;padding:14px 4px 4px;font-size:14px;color:var(--sub)}
 </style>
 </head>
@@ -190,32 +195,34 @@ const APP_VERSION = '0.003';
 
 const BUILTIN_PLANS = [{
   id: 'cardio-k4', builtin: true,
-  title: '足球体能训练', series: '足球体能训练', emoji: '⚽',
+  title: '足球体能训练', series: '足球系列', emoji: '⚽',
   color: 'linear-gradient(135deg,#ff8a3d 0%,#e2364f 100%)',
   intensity: '中高',
   rpeLevel: '6–7',
+  safety: '⚠ 量力而行；如有伤病或身体不适，请先咨询医生，训练中出现疼痛立即停止。',
   rpe: '整体强度约 RPE 6–7/10：力量和间歇部分接近 7–8，热身、核心和拉伸较低。力量动作重质量、不求快；跳跃落地轻柔、前脚掌先着地；跟不上时降低幅度，不要停下。',
   sections: [
     { name: '动态热身', emoji: '🏃', fixedRest: true, restAfter: 3, note: '连续完成，动作之间尽量不停顿。', items: [
       { zh: '俯身爬行', en: 'Inchworm Walkout', secs: 40, met: 4, muscles: ['核心', '肩部', '腘绳肌'], cues: ['站立俯身，双手撑地', '双手交替向前爬到平板支撑', '再走回双脚处站起，膝盖尽量伸直'] },
-      { zh: '后撤弓步转体', en: 'Reverse Lunge with Rotation', secs: 50, met: 4, muscles: ['髋关节', '核心', '下肢'], note: '左右交替', cues: ['一脚向后撤成弓步，后膝接近地面', '上身向前腿一侧转动', '前膝对准脚尖，回位后换边'] },
-      { zh: '原地高抬腿', en: 'High Knees', secs: 40, met: 8, muscles: ['心肺', '髋屈肌'], cues: ['膝盖抬至髋部高度', '手臂配合摆动，躯干直立'] },
-      { zh: '深蹲接提踵', en: 'Squat to Calf Raise', secs: 40, met: 5, muscles: ['股四头肌', '小腿', '踝关节'], cues: ['脚与肩同宽下蹲，背部挺直', '起身后接着踮脚尖提踵', '慢慢落下脚跟再下蹲'], restAfter: 10 },
+      { zh: '深蹲接提踵', en: 'Squat to Calf Raise', secs: 40, met: 5, muscles: ['股四头肌', '小腿', '踝关节'], cues: ['脚与肩同宽下蹲，背部挺直', '起身后接着踮脚尖提踵', '慢慢落下脚跟再下蹲'] },
+      { zh: '静态弓步蹲', en: 'Static Lunge Hold', secs: 25, perSide: 'split', switchRest: 3, note: '第 1 组', met: 4, muscles: ['股四头肌', '臀大肌', '单腿稳定'], cues: ['前后分腿下蹲，前脚踩稳，后膝接近地面不触地', '前膝朝脚尖方向，不要内扣', '上身直立保持住；不要为了蹲深而牺牲膝盖控制'] },
+      { zh: '原地高抬腿', en: 'High Knees', secs: 40, met: 8, muscles: ['心肺', '髋屈肌'], cues: ['膝盖抬至髋部高度', '手臂配合摆动，躯干直立'], restAfter: 10 },
     ]},
-    { name: '后侧链激活与力量', emoji: '🦵', restAfter: 5, note: '每个动作 50 秒（单腿罗马尼亚硬拉每侧 50 秒），动作之间不休息（约 5 秒准备），4 个动作做完休息 10 秒。力量动作缓慢、控制，保持 2–3 次余力。', items: [
+    { name: '后侧链激活与力量', emoji: '🦵', restAfter: 5, note: '单腿罗马尼亚硬拉每侧 50 秒，静态超人 20 秒，臀桥静态保持 40 秒；动作之间不休息（约 5 秒准备），3 个动作做完休息 10 秒。静态超人和臀桥静态保持的第 2 组在后面的“力量与核心稳定性”。力量动作缓慢、控制，保持 2–3 次余力。', items: [
       { zh: '单腿罗马尼亚硬拉', en: 'Single-leg Romanian Deadlift', secs: 50, perSide: 'split', switchRest: 3, met: 4, muscles: ['腘绳肌', '臀大肌', '髋稳定'], cues: ['单腿站立，支撑腿膝盖微屈', '从髋部向前俯身，后腿向后伸直', '背部挺直，骨盆保持水平，臀部发力站起'] },
-      { zh: '俯卧 Y-T-W 肩胛训练', en: 'Prone Y-T-W Raise', secs: 50, met: 3, muscles: ['上背部', '肩后束', '肩胛稳定'], note: '依次做 Y、T、W', cues: ['俯卧，手臂依次摆成 Y、T、W 形', '拇指朝上，抬起手臂，肩胛向后下方收紧', '顶端停 1 秒'] },
-      { zh: '腘绳肌行走', en: 'Hamstring Walkout', secs: 50, met: 4, muscles: ['腘绳肌', '臀大肌'], cues: ['从臀桥姿势开始，臀部抬起', '脚跟交替小步向前走出，再走回来', '全程髋部不要掉下来'] },
-      { zh: '俯卧反向雪天使', en: 'Prone Reverse Snow Angel', secs: 50, met: 3, muscles: ['肩后束', '菱形肌', '上背部'], cues: ['俯卧，手臂贴体侧、略离地', '手臂贴近地面向头顶方向画弧', '再画弧回到体侧，全程肩胛收紧'], restAfter: 10 },
+      { zh: '静态超人', en: 'Superman Hold', secs: 20, note: '第 1 组', met: 3, muscles: ['竖脊肌', '臀大肌', '后侧链'], cues: ['俯卧，手臂向前伸直', '手臂、胸部和腿轻轻抬离地面，保持住', '不要过度挺腰、抬得过高；腰部不适改做鸟狗式静态保持'] },
+      { zh: '臀桥静态保持', en: 'Glute Bridge Hold', secs: 40, note: '第 1 组', met: 3, muscles: ['臀大肌', '髋部稳定', '后侧链'], cues: ['仰卧屈膝，脚跟发力，脚离臀部近一点', '臀部持续收紧，肩到膝成一直线', '髋部不要下沉，保持呼吸'], restAfter: 10 },
     ]},
-    { name: '全身力量训练', emoji: '🏋️', restAfter: 5, note: '每个动作 50 秒（单腿动作每侧 30 秒，俯卧撑 40 秒），动作之间不休息（约 5 秒准备），第 3 个和第 5 个动作后各休息 10 秒。缓慢、控制，保持 2–3 次余力。保加利亚分腿蹲、单腿提踵和俯卧撑的第 2 组在后面的“力量与核心稳定性”。', items: [
+    { name: '全身力量训练', emoji: '🏋️', restAfter: 5, note: '每个动作 50 秒（单腿动作每侧 30 秒，俯卧撑 40 秒），动作之间不休息（约 5 秒准备），第 3 个和第 7 个动作后各休息 10 秒。缓慢、控制，保持 2–3 次余力。静态弓步蹲的第 1 组在热身里；保加利亚分腿蹲、单腿提踵、俯卧撑和侧平板支撑的第 2 组在后面的“力量与核心稳定性”。', items: [
       { zh: '反向北欧挺', en: 'Reverse Nordic Curl', secs: 50, met: 4, muscles: ['股四头肌', '膝伸肌群'], cues: ['跪姿，膝下垫软垫，膝到头成一直线', '缓慢向后倾，只做舒适幅度', '大腿前侧发力回到直立'] },
       { zh: '保加利亚分腿蹲', en: 'Bulgarian Split Squat', secs: 30, perSide: 'split', switchRest: 3, note: '第 1 组', met: 6, muscles: ['股四头肌', '臀大肌'], cues: ['后脚脚背放在椅子或床沿上（约膝盖高）', '前脚向前一大步，下蹲时前膝对准脚尖', '下降 3 秒，起身 1 秒；躯干略前倾，重心在前脚'] },
       { zh: '单腿提踵', en: 'Single-leg Calf Raise', anim: 'straight-knee calf raise', secs: 30, perSide: 'split', switchRest: 3, note: '第 1 组', met: 3.5, muscles: ['腓肠肌', '比目鱼肌'], cues: ['单脚站立，可扶墙保持平衡', '脚跟尽量抬高，顶端停 1 秒', '慢慢放下，脚踝不要向外歪'], restAfter: 10 },
       { zh: '俯卧撑', en: 'Push-up', secs: 40, met: 5, note: '第 1 组', muscles: ['胸肌', '肩部', '肱三头肌'], cues: ['身体从头到脚成一直线', '下降至胸部接近地面', '肘部与身体约 45°'] },
-      { zh: '死虫式', en: 'Dead Bug', secs: 50, met: 3.5, muscles: ['腹部深层核心'], note: '左右交替', cues: ['仰卧，手臂向上，髋膝 90°', '腰背贴地，对侧手脚同时缓慢伸展', '呼气伸展，回位后换边'], restAfter: 10 },
+      { zh: '死虫式', en: 'Dead Bug', secs: 50, met: 3.5, muscles: ['腹部深层核心'], note: '左右交替', cues: ['仰卧，手臂向上，髋膝 90°', '腰背贴地，对侧手脚同时缓慢伸展', '伸展到位停 2 秒', '呼气伸展，回位后换边'] },
+      { zh: '侧平板支撑', en: 'Side Plank', secs: 30, perSide: 'split', switchRest: 3, note: '第 1 组', met: 4, muscles: ['腹斜肌', '侧向核心稳定'], cues: ['肘在肩正下方', '身体从头到脚一条直线', '髋部不要下沉'] },
+      { zh: '静态弓步蹲', en: 'Static Lunge Hold', secs: 25, perSide: 'split', switchRest: 3, note: '第 2 组', met: 4, muscles: ['股四头肌', '臀大肌', '单腿稳定'], cues: ['前后分腿下蹲，前脚踩稳，后膝接近地面不触地', '前膝朝脚尖方向，不要内扣', '上身直立保持住；不要为了蹲深而牺牲膝盖控制'], restAfter: 10 },
     ]},
-    { name: '足球专项爆发力', emoji: '⚡', restAfter: 5, note: '强调爆发质量，不追求疲劳；完成一次，稳定后再做下一次；动作之间不休息（约 5 秒准备），4 个动作做完休息 30 秒。脚踝扭伤恢复期间，单脚跳、立定跳远和踮脚弹跳以无痛、落地稳定为前提，不要为了完成计时而勉强。', items: [
+    { name: '足球专项爆发力', emoji: '⚡', restAfter: 5, note: '强调爆发质量，不追求疲劳；完成一次，稳定后再做下一次；动作之间不休息（约 5 秒准备），4 个动作做完休息 30 秒。如有脚踝或膝盖伤病，单脚跳、立定跳远和踮脚弹跳以无痛、落地稳定为前提，不要为了完成计时而勉强。', items: [
       { zh: '单脚跳跃与落地控制', en: 'Single-leg Hop and Stick', secs: 40, perSide: 'split', switchRest: 3, met: 6, muscles: ['单腿爆发力', '落地稳定性'], cues: ['单脚向前小跳，同一只脚落地', '前脚掌先着地，屈膝缓冲，站稳停 2 秒', '膝盖对准脚尖不内扣；落地不稳就缩小距离'] },
       { zh: '立定跳远', en: 'Broad Jump', secs: 40, met: 8, muscles: ['臀部', '股四头肌', '爆发力'], cues: ['摆臂向前跳远', '屈膝屈髋落地缓冲，站稳', '走回起点再跳下一次'] },
       { zh: '踮脚弹跳', en: 'Pogo Hops', secs: 30, met: 7, muscles: ['踝关节弹性', '跟腱弹性'], cues: ['膝盖微屈，用脚踝发力连续小跳', '前脚掌着地，脚跟不落地', '节奏轻快'] },
@@ -227,11 +234,15 @@ const BUILTIN_PLANS = [{
       { zh: '登山跑', en: 'Mountain Climbers', secs: 30, met: 8, note: '第 1 轮', cues: ['平板支撑姿势，手在肩正下方', '左右膝交替快速提向胸口', '臀部不要抬高，核心收紧'] },
       { zh: '原地踏步', en: 'March in Place', secs: 30, met: 3.5, note: '第 1 轮', cues: ['放慢节奏，调整呼吸', '抬膝踏步，手臂自然摆动'], restAfter: 10 },
     ]},
-    { name: '力量与核心稳定性', emoji: '🎯', restAfter: 5, note: '下肢力量和俯卧撑的第 2 组，加上核心稳定性。动作之间不休息（约 5 秒准备），第 3 个和第 5 个动作后各休息 10 秒。', items: [
+    { name: '力量与核心稳定性', emoji: '🎯', restAfter: 5, note: '下肢力量、俯卧撑、静态超人、侧平板支撑和臀桥静态保持的第 2 组，加上空心支撑 2 组和单腿平衡。动作之间不休息（约 5 秒准备），第 3 个和第 9 个动作后各休息 10 秒。', items: [
       { zh: '保加利亚分腿蹲', en: 'Bulgarian Split Squat', secs: 30, perSide: 'split', switchRest: 3, note: '第 2 组', met: 6, muscles: ['股四头肌', '臀大肌'], cues: ['后脚脚背放在椅子或床沿上（约膝盖高）', '前脚向前一大步，下蹲时前膝对准脚尖', '下降 3 秒，起身 1 秒；躯干略前倾，重心在前脚'] },
       { zh: '单腿提踵', en: 'Single-leg Calf Raise', anim: 'straight-knee calf raise', secs: 30, perSide: 'split', switchRest: 3, note: '第 2 组', met: 3.5, muscles: ['腓肠肌', '比目鱼肌'], cues: ['单脚站立，可扶墙保持平衡', '脚跟尽量抬高，顶端停 1 秒', '慢慢放下，脚踝不要向外歪'] },
       { zh: '俯卧撑', en: 'Push-up', secs: 40, met: 5, note: '第 2 组', muscles: ['胸肌', '肩部', '肱三头肌'], cues: ['身体从头到脚成一直线', '下降至胸部接近地面', '肘部与身体约 45°'], restAfter: 10 },
-      { zh: '侧平板支撑', en: 'Side Plank', secs: 30, perSide: 'split', switchRest: 3, met: 4, muscles: ['腹斜肌', '侧向核心稳定'], cues: ['肘在肩正下方', '身体从头到脚一条直线', '髋部不要下沉'] },
+      { zh: '空心支撑', en: 'Hollow Body Hold', secs: 20, note: '第 1 组', met: 3.5, muscles: ['腹部深层核心', '抗伸展'], cues: ['仰卧，肩胛、手臂和腿离地', '腰背始终压住地面', '腰背拱起就屈膝，改做团身版'] },
+      { zh: '静态超人', en: 'Superman Hold', secs: 20, note: '第 2 组', met: 3, muscles: ['竖脊肌', '臀大肌', '后侧链'], cues: ['俯卧，手臂向前伸直', '手臂、胸部和腿轻轻抬离地面，保持住', '不要过度挺腰、抬得过高；腰部不适改做鸟狗式静态保持'] },
+      { zh: '侧平板支撑', en: 'Side Plank', secs: 30, perSide: 'split', switchRest: 3, note: '第 2 组', met: 4, muscles: ['腹斜肌', '侧向核心稳定'], cues: ['肘在肩正下方', '身体从头到脚一条直线', '髋部不要下沉'] },
+      { zh: '臀桥静态保持', en: 'Glute Bridge Hold', secs: 40, note: '第 2 组', met: 3, muscles: ['臀大肌', '髋部稳定', '后侧链'], cues: ['仰卧屈膝，脚跟发力，脚离臀部近一点', '臀部持续收紧，肩到膝成一直线', '髋部不要下沉，保持呼吸'] },
+      { zh: '空心支撑', en: 'Hollow Body Hold', secs: 20, note: '第 2 组', met: 3.5, muscles: ['腹部深层核心', '抗伸展'], cues: ['仰卧，肩胛、手臂和腿离地', '腰背始终压住地面', '腰背拱起就屈膝，改做团身版'] },
       { zh: '单腿平衡', en: 'Single-leg Balance', secs: 30, perSide: 'split', switchRest: 3, met: 2.5, muscles: ['踝关节', '髋部稳定'], cues: ['单脚站立，膝盖微屈，眼睛看前方', '脚掌三点（脚跟、大脚趾根、小脚趾根）踩实，足弓不塌', '稳了以后可闭眼或站在软垫上加难度'], restAfter: 10 },
     ]},
     { name: '心肺耐力与间歇训练 · 第 2 轮', emoji: '🔥', restAfter: 5, note: '每个动作 30 秒，动作之间不休息（约 5 秒准备），做完休息 10 秒后进入放松拉伸。', items: [
@@ -576,7 +587,7 @@ function renderHome() {
   const thisWeek = hist.filter(h => h.ts >= weekStart).length;
   app.innerHTML = `
   <div class="ver">v${APP_VERSION}</div>
-  <div class="home-h"><h1>训练</h1><button class="btn-sm" onclick="importDialog()">＋ 导入计划</button></div>
+  <div class="home-h"><h1 class="brand">大<span class="bj">J</span>健身</h1><button class="btn-sm" onclick="importDialog()">＋ 导入计划</button></div>
   ${sp ? `<div class="resume"><div><b>继续上次训练</b><span class="muted" style="font-size:13px">${esc(sp.title)} · 已练 ${fmt(sess.total)}</span></div>
      <button class="go-sm" onclick="resumeSession()">继续</button></div>` : ''}
   ${plans.map(p => {
@@ -607,7 +618,7 @@ function renderPlan(id) {
     <button class="back" onclick="go('#/')">‹</button>
     <div class="em">${esc(plan.emoji || '💪')}</div>
     <div class="badge">◆ ${esc(plan.series || '自定义')}</div>
-    <button class="listbtn" onclick="document.getElementById('exlist').scrollIntoView({behavior:'smooth'})">☰ 动作列表</button>
+    <button class="listbtn" onclick="listDialog('${esc(id)}')">☰ 动作列表</button>
   </div>
   <div class="detail">
     <div class="series"><span class="chip">▣ 系列</span>${esc(plan.series || '')}</div>
@@ -620,6 +631,7 @@ function renderPlan(id) {
     </div>
     ${settings.voice && settings.voiceSrc === 'system' && noZhVoice() ? `<div class="note warn" style="font-size:13px">⚠ 当前浏览器没有中文语音，训练时不会播报动作名（只有提示音）。建议用 Chrome、Edge 或 Safari，或在 <a href="javascript:settingsDialog()">训练设置</a> 里查看解决办法。</div>` : ''}
     ${plan.rpe ? `<div class="note">${esc(plan.rpe)}</div>` : ''}
+    ${plan.safety ? `<div class="note warn" style="font-size:13px">${esc(plan.safety)}</div>` : ''}
     ${hasLite ? `<div class="seg"><button class="${mode === 'full' ? 'on' : ''}" onclick="setMode('${esc(id)}','full')">完整版</button><button class="${mode === 'lite' ? 'on' : ''}" onclick="setMode('${esc(id)}','lite')">精简版</button></div>
       <div class="seg-desc">${mode === 'lite' ? esc(plan.liteNote || '跳过标记为可省的动作') : '完整清单（含所有辅助动作）。估算时间按实际节奏和休息计算。'}</div>` : ''}
     <div id="exlist">
@@ -947,10 +959,14 @@ const ANIMS = (() => {
     frames: [[{}, .2], [{}, .8], [{ ft1: 125, ft2: 125 }, .2], [{ ft1: 125, ft2: 125 }, .8]] };
   { const DB = { t: -90, ua1: 180, fa1: 180, ua2: 180, fa2: 180, th1: 180, sh1: 90, ft1: 180, th2: 180, sh2: 90, ft2: 180 };
     const EA = { ...DB, ua1: 265, fa1: 265, th2: 95, sh2: 95 }, EB = { ...DB, ua2: 265, fa2: 265, th1: 95, sh1: 95 };
-    A['dead bug'] = { anchor: 'H', ax: 128, mat: [30, 180], reps: 2, hl: ['t'], frames: [[DB, .2], [DB, 1.2], [EA, .3], [EA, 1.2], [DB, .2], [DB, 1.2], [EB, .3], [EB, 1.2]] }; }
+    A['dead bug'] = { anchor: 'H', ax: 128, mat: [30, 180], reps: 2, hl: ['t'], frames: [[DB, .2], [DB, 1.2], [EA, .3], [EA, 2], [DB, .2], [DB, 1.2], [EB, .3], [EB, 2]] }; }
   { const UP = { t: -103, ua1: 0, fa1: -90, ua2: 180, fa2: 180, th1: 77, sh1: 77, ft1: 167, th2: 77, sh2: 77, ft2: 167 };
     const UPb = { ...UP, t: -101, th1: 79, sh1: 79, th2: 79, sh2: 79 };
     A['side plank'] = { view: 'front', anchor: 'E1', ax: 70, mat: [20, 200], hl: ['t'], frames: [[UP, 1.5], [UPb, 1.5]] }; }
+  { const H = { t: -101, hd: -14, ua1: -100, fa1: -100, ua2: -98, fa2: -98, th1: 100, sh1: 100, ft1: 110, th2: 98, sh2: 98, ft2: 108 };
+    A['hollow body hold'] = { anchor: 'H', ax: 118, mat: [20, 200], hl: ['t'], frames: [[H, 1.6], [{ ...H, t: -100, th1: 99, sh1: 99, th2: 97, sh2: 97 }, 1.6]] }; }
+  { const S = { t: 104, hd: 4, ua1: 116, fa1: 112, ua2: 114, fa2: 110, th1: -103, sh1: -103, ft1: -112, th2: -101, sh2: -101, ft2: -110 };
+    A['superman hold'] = { anchor: 'H', ax: 105, mat: [20, 200], hl: ['t', 'th1'], frames: [[S, 1.6], [{ ...S, t: 103, ua1: 115, fa1: 111, th1: -102, sh1: -102 }, 1.6]] }; }
   const prone = (u1, f1) => { const P0 = { ua1: u1, fa1: f1, ua2: -u1, fa2: -f1 }, P1 = { ...P0, lift: 1 };
     return { view: 'top', anchor: 'H', ax: 120, ay: 92, hl: ['ua1', 'ua2'], base: { th1: -4, sh1: -4, th2: 4, sh2: 4, ft1: 0, ft2: 0 },
       frames: [[P0, .3], [P0, 1], [P1, 1], [P1, .7]] }; };
@@ -974,6 +990,10 @@ const ANIMS = (() => {
   { const DN = { t: -90, ua1: 92, fa1: 90, ua2: 92, fa2: 90, th1: 140, sh1: 30, ft1: 90, th2: 120, sh2: 115, ft2: 150 };
     const UP = { ...DN, t: -60, th1: 104, sh1: 14, th2: 120, sh2: 120, ft2: 150, ua1: 120, fa1: 115, ua2: 120, fa2: 115 };
     A['single-leg glute bridge'] = { anchor: 'A1', ax: 150, mat: [20, 200], hl: ['th1', 't'], frames: [[DN, .3], [DN, .9], [UP, .4], [UP, .9]] }; }
+  { const UP = { t: -62, hd: -26, ua1: 92, fa1: 90, ua2: 92, fa2: 90, th1: 104, sh1: 14, ft1: 90, th2: 104, sh2: 14, ft2: 90 };
+    A['glute bridge hold'] = { anchor: 'A1', ax: 150, mat: [20, 200], hl: ['th1', 't'], frames: [[UP, 1.6], [{ ...UP, t: -60, hd: -28 }, 1.6]] }; }
+  { const DN = { th1: 78, sh1: 0, th2: -5, sh2: -95, ft2: 40, ...HIPS };
+    A['static lunge hold'] = { anchor: 'A1', ax: 150, hl: ['th1'], frames: [[DN, 1.6], [{ ...DN, t: 178, th1: 76, sh1: 2 }, 1.6]] }; }
   { const H = { t: 140, hd: 10, th1: 35, sh1: 35, ft1: 160, th2: 45, sh2: -15, ft2: 90, ua1: 55, fa1: 40, ua2: 50, fa2: 35 };
     A['standing hamstring stretch'] = { anchor: 'A2', ax: 105, hl: ['th1'], frames: [[H, 1.5], [{ ...H, t: 133, ua1: 45, fa1: 30, ua2: 40, fa2: 28 }, 1.5]] }; }
   { const K = { t: 180, th1: 88, sh1: 0, ft1: 90, th2: -10, sh2: -90, ft2: -90, ...HIPS };
@@ -1335,14 +1355,29 @@ function jumpTo(i) {
   if (!P.running) pause(false);
   enterStep();
 }
-function listDialog() {
+// 把动作列表（所有组、左右侧）转成纯文本，按段落分组
+function listText(steps, title) {
   let lastSec = null;
-  modal(`<h3>动作列表</h3><div class="lst">${P.steps.map((s, i) => {
+  const lines = title ? [title] : [];
+  steps.forEach(s => {
+    if (s.type !== 'work') return;
+    if (s.sec !== lastSec) { lines.push('', s.sec.name); lastSec = s.sec; }
+    lines.push(`${s.workNo}. ${s.ex.zh}${s.ex.note ? '（' + s.ex.note + '）' : ''}${s.side ? ' · ' + s.side : ''}　${s.sets > 1 ? s.set + '/' + s.sets + '组 · ' : ''}${s.side ? amount(s.ex).replace(/^每侧 /, '') : amount(s.ex)}`);
+  });
+  return lines.join('\n').trim();
+}
+let listCopy = '';
+// 动作列表：训练中显示当前进度、可点击跳转；在计划页（planId）只显示完整清单
+function listDialog(planId) {
+  let lastSec = null;
+  const live = !planId && P, plan = live ? P.plan : getPlan(planId), steps = live ? P.steps : buildSteps(plan, modes[planId] || 'full');
+  listCopy = listText(steps, plan && plan.title);
+  modal(`<h3 class="lh">动作列表<button class="copybtn" title="复制全部动作" aria-label="复制全部动作" onclick="copyText(listCopy)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></h3><div class="lst">${steps.map((s, i) => {
     if (s.type !== 'work') return '';
-    const cur = P.steps[P.idx].type === 'work' ? P.idx === i : P.steps[P.idx].nextWork === s;
+    const cur = live && (P.steps[P.idx].type === 'work' ? P.idx === i : P.steps[P.idx].nextWork === s);
     const gh = s.sec !== lastSec ? `<div class="gh">${esc(s.sec.name)}</div>` : '';
     lastSec = s.sec;
-    return gh + `<div class="it ${cur ? 'cur' : i < P.idx ? 'past' : ''}" onclick="jumpTo(${i})"><span>${s.workNo}. ${esc(s.ex.zh)}${s.side ? ' · ' + s.side : ''}</span>
+    return gh + `<div class="it ${cur ? 'cur' : live && i < P.idx ? 'past' : ''}"${live ? ` onclick="jumpTo(${i})"` : ''}><span>${s.workNo}. ${esc(s.ex.zh)}${s.side ? ' · ' + s.side : ''}</span>
       <span class="muted">${s.sets > 1 ? s.set + '/' + s.sets + '组 · ' : ''}${esc(amount(s.ex))}</span></div>`;
   }).join('')}</div>`);
   setTimeout(() => { const c = document.querySelector('.lst .cur'); c && c.scrollIntoView({ block: 'center' }); }, 30);
