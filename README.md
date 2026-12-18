@@ -1,2 +1,0 @@
-# Paceup
-Customized personal training
